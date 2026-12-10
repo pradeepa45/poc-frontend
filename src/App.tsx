@@ -16,6 +16,7 @@ import "./App.css";
 import BenchmarkChart from "./components/charts/BenchMarkChart";
 import GaugeChart from "./components/charts/GaugeChart";
 import TopHostsBarChart from "./components/charts/TopHostsBarChart";
+import HostHealthDonutChart from "./components/charts/HostHealthDonutChart";
 
 const chartDefinitions: {
   metric: MetricType;
@@ -183,6 +184,8 @@ function App() {
           <h2>#{lastSequence}</h2>
         </div>
       </section>
+
+      <HostHealthDonutChart hostMetrics={hostMetrics} />
 
       <section className="charts-grid">
         {chartDefinitions.map((chart) => (
