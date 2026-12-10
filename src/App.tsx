@@ -76,37 +76,11 @@ function App() {
     loadSummary();
   }, []);
 
-  const summaryCards = [
-    {
-      label: "Average CPU",
-      value: summary?.averageCpu,
-      unit: "%",
-    },
-    {
-      label: "Average Memory",
-      value: summary?.averageMemory,
-      unit: "%",
-    },
-    {
-      label: "Average Disk",
-      value: summary?.averageDisk,
-      unit: "%",
-    },
-    {
-      label: "Network Traffic",
-      value: summary?.averageNetwork,
-      unit: " Mbps",
-    },
-    {
-      label: "Total Hosts",
-      value: summary?.totalHosts,
-      unit: "",
-    },
-    {
-      label: "Active Hosts",
-      value: summary?.activeHosts,
-      unit: "",
-    },
+  const cards = [
+    { label: "Average CPU", metric: "cpu" as const, unit: "%" },
+    { label: "Average Memory", metric: "memory" as const, unit: "%" },
+    { label: "Average Disk", metric: "disk" as const, unit: "%" },
+    { label: "Network Traffic", metric: "network" as const, unit: "Mbps" },
   ];
 
   const getLatestValue = (metric: MetricType) => {
@@ -151,30 +125,6 @@ function App() {
         <p className="error-text">{summaryError}</p>
       )}
 
-      <section className="cards">
-        {summaryCards.map((card) => (
-          <div className="card" key={card.label}>
-            <p>{card.label}</p>
-            <h2>
-              {summaryLoading
-                ? "Loading..."
-                : card.value !== undefined
-                  ? `${card.value.toFixed(2)}${card.unit}`
-                  : "--"}
-            </h2>
-          </div>
-        ))}
-
-        <div className="card">
-          <p>Messages Received</p>
-          <h2>{totalReceived.toLocaleString()}</h2>
-        </div>
-
-        <div className="card">
-          <p>Last Batch</p>
-          <h2>#{lastSequence}</h2>
-        </div>
-      </section>
 
       <section className="gauges-grid">
         <GaugeChart
@@ -191,6 +141,44 @@ function App() {
           title="Disk Utilization"
           value={getLatestValue("disk")}
         />
+
+        <GaugeChart
+          title="Network Traffic"
+          value={getLatestValue("network")}
+          unit=" Mbps"
+        />
+      </section>
+
+      <section className="cards">
+        {cards.map((card) => (
+          <div className="card" key={card.metric}>
+            <p>{card.label}</p>
+            <h2>
+              {getLatestValue(card.metric).toFixed(2)}
+              {card.unit}
+            </h2>
+          </div>
+        ))}
+
+        <div className="card">
+          <p>Total Hosts</p>
+          <h2>{summary?.totalHosts ?? 0}</h2>
+        </div>
+
+        <div className="card">
+          <p>Active Hosts</p>
+          <h2>{summary?.activeHosts ?? 0}</h2>
+        </div>
+
+        <div className="card">
+          <p>Messages Received</p>
+          <h2>{totalReceived.toLocaleString()}</h2>
+        </div>
+
+        <div className="card">
+          <p>Last Batch</p>
+          <h2>#{lastSequence}</h2>
+        </div>
       </section>
 
       <section className="charts-grid">
