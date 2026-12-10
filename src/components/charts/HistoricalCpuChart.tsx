@@ -84,15 +84,15 @@ export default function HistoricalCpuChart({
           return data.length > 0 &&
             Date.parse(data[data.length - 1].timestamp) -
             Date.parse(data[0].timestamp) >
-              24 * 60 * 60 * 1000
+            24 * 60 * 60 * 1000
             ? date.toLocaleDateString([], {
-                day: "2-digit",
-                month: "short",
-              })
+              day: "2-digit",
+              month: "short",
+            })
             : date.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              });
+              hour: "2-digit",
+              minute: "2-digit",
+            });
         },
       },
     },
@@ -114,15 +114,30 @@ export default function HistoricalCpuChart({
     dataZoom: [
       {
         type: "inside",
+        xAxisIndex: 0,
+
+        // Zoom using mouse wheel
+        zoomOnMouseWheel: true,
+
+        // Pan by dragging inside the chart
+        moveOnMouseMove: true,
+
+        // Avoid accidental horizontal scrolling with wheel
+        moveOnMouseWheel: false,
+
         filterMode: "none",
+        zoomLock: false,
       },
       {
         type: "slider",
-        height: 14,
+        xAxisIndex: 0,
+        height: 18,
         bottom: 15,
-        showDetail: false,
+        showDetail: true,
         showDataShadow: false,
         brushSelect: false,
+        realtime: true,
+        filterMode: "none",
       },
     ],
 
