@@ -1,9 +1,15 @@
 
 import MetricChart from "./components/charts/MetricChart";
 import { useMonitoringSocket } from "./hooks/useMonitoringSocket";
-import type { MetricType } from "./types/monitoring";
-import "./App.css";
 import HistoricalMetrics from "./components/dashboard/HistoricalMetrics";
+import {useState} from "react";
+
+import type { MetricType } from "./types/monitoring";
+
+import "./App.css";
+import type { Host } from "./services/hostApi";
+import HostInventory from "./components/dashboard/HostInventory";
+
 
 const chartDefinitions: {
   metric: MetricType;
@@ -16,6 +22,7 @@ const chartDefinitions: {
 ];
 
 function App() {
+  const [selectedHostId, setSelectedHostId] = useState<string>("server-001");
   const {
     metrics,
     status,
@@ -84,7 +91,8 @@ function App() {
           />
         ))}
       </section>
-      <HistoricalMetrics />
+      <HostInventory selectedHostId={selectedHostId} onSelectHost={(host:Host)=>setSelectedHostId(host.id)} />
+      <HistoricalMetrics hostId={selectedHostId} />
     </main>
   );
 }

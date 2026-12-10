@@ -1,12 +1,43 @@
-
 import ReactECharts from "echarts-for-react";
 import type { AggregatedMetricPoint } from "../../services/metricApi";
+import type { MetricType } from "../../types/monitoring";
 
 interface Props {
   data: AggregatedMetricPoint[];
+  metric: MetricType;
 }
 
-export default function HistoricalCpuChart({ data }: Props) {
+const metricConfig = {
+  cpu: {
+    title: "CPU",
+    unit: "%",
+    max: 100,
+  },
+  memory: {
+    title: "Memory",
+    unit: "%",
+    max: 100,
+  },
+  disk: {
+    title: "Disk",
+    unit: "%",
+    max: 100,
+  },
+  network: {
+    title: "Network Traffic",
+    unit: "Mbps",
+    max: null,
+  },
+};
+
+export default function HistoricalCpuChart({
+  data,
+  metric,
+}: Props) {
+  const config = metricConfig[metric];
+
+  const isNetwork = metric === "network";
+
   const options = {
     animation: false,
 
@@ -23,23 +54,24 @@ export default function HistoricalCpuChart({ data }: Props) {
 
         return `
           <strong>${new Date(point.timestamp).toLocaleString()}</strong>
-          <br/>Average: ${point.avg.toFixed(2)}%
-          <br/>Minimum: ${point.min.toFixed(2)}%
-          <br/>Maximum: ${point.max.toFixed(2)}%
+          <br/>Average: ${point.avg.toFixed(2)} ${config.unit}
+          <br/>Minimum: ${point.min.toFixed(2)} ${config.unit}
+          <br/>Maximum: ${point.max.toFixed(2)} ${config.unit}
         `;
       },
     },
 
     legend: {
       top: 5,
-      data: ["Average CPU", "Min–Max Range"],
+      data: [`Average ${config.title}`, "Min–Max Range"],
     },
 
     grid: {
-      left: 55,
-      right: 25,
+      left: 75,
+      right: 35,
       top: 55,
-      bottom: 65,
+      bottom: 75,
+      containLabel: true,
     },
 
     xAxis: {
@@ -51,15 +83,16 @@ export default function HistoricalCpuChart({ data }: Props) {
 
           return data.length > 0 &&
             Date.parse(data[data.length - 1].timestamp) -
-            Date.parse(data[0].timestamp) > 24 * 60 * 60 * 1000
+            Date.parse(data[0].timestamp) >
+              24 * 60 * 60 * 1000
             ? date.toLocaleDateString([], {
-              day: "2-digit",
-              month: "short",
-            })
+                day: "2-digit",
+                month: "short",
+              })
             : date.toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            });
+                hour: "2-digit",
+                minute: "2-digit",
+              });
         },
       },
     },
@@ -67,10 +100,15 @@ export default function HistoricalCpuChart({ data }: Props) {
     yAxis: {
       type: "value",
       min: 0,
-      max: 100,
-      name: "CPU %",
+      ...(config.max !== null ? { max: config.max } : {}),
+      scale: isNetwork,
+      name: `${config.title} (${config.unit})`,
       nameLocation: "middle",
-      nameGap: 38,
+      nameGap: 50,
+      axisLabel: {
+        formatter: (value: number) =>
+          `${Number(value.toFixed(1))}`,
+      },
     },
 
     dataZoom: [
@@ -92,7 +130,7 @@ export default function HistoricalCpuChart({ data }: Props) {
       {
         name: "Minimum Base",
         type: "line",
-        stack: "cpu-range",
+        stack: "metric-range",
         symbol: "none",
         silent: true,
         lineStyle: { opacity: 0 },
@@ -105,7 +143,7 @@ export default function HistoricalCpuChart({ data }: Props) {
       {
         name: "Min–Max Range",
         type: "line",
-        stack: "cpu-range",
+        stack: "metric-range",
         symbol: "none",
         silent: true,
         lineStyle: { opacity: 0 },
@@ -119,7 +157,7 @@ export default function HistoricalCpuChart({ data }: Props) {
         ]),
       },
       {
-        name: "Average CPU",
+        name: `Average ${config.title}`,
         type: "line",
         smooth: true,
         showSymbol: false,
@@ -142,7 +180,7 @@ export default function HistoricalCpuChart({ data }: Props) {
   return (
     <ReactECharts
       option={options}
-      style={{ height: "420px", width: "100%" }}
+      style={{ height: "460px", width: "100%" }}
       notMerge={true}
       lazyUpdate={true}
     />

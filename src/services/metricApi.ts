@@ -1,3 +1,4 @@
+import type { MetricType } from "../types/monitoring";
 
 export interface AggregatedMetricPoint {
   timestamp: string;
@@ -17,7 +18,9 @@ export interface HistoricalMetricsResponse {
 
 
 export async function fetchHistoricalMetrics(
-  range: "15m" | "1h" | "24h" | "7d"
+  range: "15m" | "1h" | "24h" | "7d",
+  hostId: string,
+  metricType: MetricType
 ) {
   const ranges = {
     "15m": { durationMs: 15 * 60 * 1000, points: 900 },
@@ -31,8 +34,8 @@ export async function fetchHistoricalMetrics(
   const from = to - durationMs;
 
   const params = new URLSearchParams({
-    hostId: "server-001",
-    metric: "cpu",
+    hostId,
+    metric: metricType,
     points: String(points),
     maxPoints: "500",
     from: new Date(from).toISOString(),

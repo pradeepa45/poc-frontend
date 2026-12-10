@@ -87,6 +87,165 @@
 }
 
 
+.host-inventory {
+  margin: 24px 0;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+}
+
+.inventory-header,
+.host-filters,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.host-filters input,
+.host-filters select {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.host-filters input {
+  flex: 1;
+}
+
+.host-list {
+  display: grid;
+  gap: 8px;
+}
+
+.host-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  text-align: left;
+}
+
+.host-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.host-row.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.host-row span,
+.inventory-header p {
+  color: #777;
+  font-size: 13px;
+}
+
+.pagination {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.pagination button {
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+
+.metric-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.metric-selector button {
+  padding: 9px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  cursor: pointer;
+}
+
+.metric-selector button.active {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+
+/* Host selector */
+.host-selector {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+  color: #1e293b;
+}
+
+.host-selector label {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.host-selector select {
+  min-width: 240px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.host-details {
+  color: #475569;
+  font-size: 13px;
+}
+
+.error-text {
+  color: #dc2626;
+}
+
+/* Dashboard text contrast */
+.dashboard {
+  color: #334155;
+}
+
+.dashboard h1,
+.dashboard h2,
+.dashboard h3 {
+  color: #0f172a;
+}
+
+.dashboard p,
+.dashboard label,
+.dashboard .metric-selector button:not(.active) {
+  color: #334155;
+}
+
+.secondary-text {
+  color: #475569;
+}
+
+
+
 @media (max-width: 768px) {
   .charts-grid {
     grid-template-columns: 1fr;
