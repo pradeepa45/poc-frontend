@@ -11,6 +11,7 @@ export interface MetricPoint {
 }
 
 export interface MetricBatch {
+  streamId: string;
   sequence: number;
   timestamp: string;
   total: number;
