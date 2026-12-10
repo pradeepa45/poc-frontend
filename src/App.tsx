@@ -1,73 +1,121 @@
 
-import MetricChart from "./components/charts/MetricChart";
-import { useMonitoringSocket } from "./hooks/useMonitoringSocket";
-import HistoricalMetrics from "./components/dashboard/HistoricalMetrics";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import MetricChart from "./components/charts/MetricChart";
+import HistoricalMetrics from "./components/dashboard/HistoricalMetrics";
+import HostInventory from "./components/dashboard/HostInventory";
+
+import { useMonitoringSocket } from "./hooks/useMonitoringSocket";
+import { fetchDashboardSummary } from "./services/dashboardApi";
+
+import type { DashboardSummary } from "./services/dashboardApi";
+import type { Host } from "./services/hostApi";
 import type { MetricType } from "./types/monitoring";
 
 import "./App.css";
-import type { Host } from "./services/hostApi";
-import HostInventory from "./components/dashboard/HostInventory";
-
 
 const chartDefinitions: {
   metric: MetricType;
   title: string;
 }[] = [
-    { metric: "cpu", title: "CPU Utilization" },
-    { metric: "memory", title: "Memory Utilization" },
-    { metric: "disk", title: "Disk Utilization" },
-    { metric: "network", title: "Network Traffic" },
-  ];
+  { metric: "cpu", title: "CPU Utilization" },
+  { metric: "memory", title: "Memory Utilization" },
+  { metric: "disk", title: "Disk Utilization" },
+  { metric: "network", title: "Network Traffic" },
+];
 
 const statusConfig = {
-  connected: {
-    label: "Connected",
-    color: "#16a34a",
-  },
-  connecting: {
-    label: "Connecting...",
-    color: "#2563eb",
-  },
-  reconnecting: {
-    label: "Reconnecting...",
-    color: "#d97706",
-  },
-  disconnected: {
-    label: "Disconnected",
-    color: "#dc2626",
-  },
+  connected: { label: "Connected", color: "#16a34a" },
+  connecting: { label: "Connecting...", color: "#2563eb" },
+  reconnecting: { label: "Reconnecting...", color: "#d97706" },
+  disconnected: { label: "Disconnected", color: "#dc2626" },
 };
 
 function App() {
-  const [selectedHostId, setSelectedHostId] = useState<string>("server-001");
+  const [selectedHostId, setSelectedHostId] =
+    useState<string>("server-001");
+
+  const [summary, setSummary] =
+    useState<DashboardSummary | null>(null);
+
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
+
   const {
     metrics,
     status,
     totalReceived,
     lastSequence,
-    recoveryMessage
+    recoveryMessage,
   } = useMonitoringSocket();
+
   const currentStatus = statusConfig[status];
 
-  const getLatestValue = (metric: MetricType) => {
-    const points = metrics[metric];
+  // Fetch dashboard summary
+  useEffect(() => {
+    async function loadSummary() {
+      try {
+        setSummaryLoading(true);
+        setSummaryError("");
 
-    return points.length
-      ? points[points.length - 1].value
-      : 0;
-  };
+        const response = await fetchDashboardSummary();
+        setSummary(response);
+      } catch (error) {
+        setSummaryError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load dashboard summary"
+        );
+      } finally {
+        setSummaryLoading(false);
+      }
+    }
 
-  const cards = [
-    { label: "Average CPU", metric: "cpu" as const, unit: "%" },
-    { label: "Average Memory", metric: "memory" as const, unit: "%" },
-    { label: "Average Disk", metric: "disk" as const, unit: "%" },
-    { label: "Network Traffic", metric: "network" as const, unit: "Mbps" },
+    loadSummary();
+  }, []);
+
+  const summaryCards = [
+    {
+      label: "Average CPU",
+      value: summary?.averageCpu,
+      unit: "%",
+    },
+    {
+      label: "Average Memory",
+      value: summary?.averageMemory,
+      unit: "%",
+    },
+    {
+      label: "Average Disk",
+      value: summary?.averageDisk,
+      unit: "%",
+    },
+    {
+      label: "Network Traffic",
+      value: summary?.averageNetwork,
+      unit: " Mbps",
+    },
+    {
+      label: "Total Hosts",
+      value: summary?.totalHosts,
+      unit: "",
+    },
+    {
+      label: "Active Hosts",
+      value: summary?.activeHosts,
+      unit: "",
+    },
   ];
 
   return (
     <main className="dashboard">
+      <header className="header">
+        <div>
+          <h1>Infrastructure Monitoring</h1>
+          <p>Real-time infrastructure performance</p>
+        </div>
+      </header>
+
       <div className="connection-status">
         <span
           className="status-dot"
@@ -88,20 +136,21 @@ function App() {
           </span>
         )}
       </div>
-      <header className="header">
-        <div>
-          <h1>Infrastructure Monitoring</h1>
-          <p>Real-time infrastructure performance</p>
-        </div>
-      </header>
+
+      {summaryError && (
+        <p className="error-text">{summaryError}</p>
+      )}
 
       <section className="cards">
-        {cards.map((card) => (
-          <div className="card" key={card.metric}>
+        {summaryCards.map((card) => (
+          <div className="card" key={card.label}>
             <p>{card.label}</p>
             <h2>
-              {getLatestValue(card.metric).toFixed(2)}
-              {card.unit}
+              {summaryLoading
+                ? "Loading..."
+                : card.value !== undefined
+                  ? `${card.value.toFixed(2)}${card.unit}`
+                  : "--"}
             </h2>
           </div>
         ))}
@@ -127,7 +176,14 @@ function App() {
           />
         ))}
       </section>
-      <HostInventory selectedHostId={selectedHostId} onSelectHost={(host: Host) => setSelectedHostId(host.id)} />
+
+      <HostInventory
+        selectedHostId={selectedHostId}
+        onSelectHost={(host: Host) =>
+          setSelectedHostId(host.id)
+        }
+      />
+
       <HistoricalMetrics hostId={selectedHostId} />
     </main>
   );
