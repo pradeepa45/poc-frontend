@@ -1,4 +1,5 @@
 import type { MetricType } from "../types/monitoring";
+import { backendUrl } from "../utils/backendUrl";
 
 export interface AggregatedMetricPoint {
   timestamp: string;
@@ -43,7 +44,7 @@ export async function fetchHistoricalMetrics(
   });
 
   const response = await fetch(
-    `http://localhost:5555/api/v1/metrics/query?${params}`
+    `${backendUrl()}/api/v1/metrics/query?${params}`
   );
 
   if (!response.ok) {

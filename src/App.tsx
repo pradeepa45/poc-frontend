@@ -2,7 +2,7 @@
 import MetricChart from "./components/charts/MetricChart";
 import { useMonitoringSocket } from "./hooks/useMonitoringSocket";
 import HistoricalMetrics from "./components/dashboard/HistoricalMetrics";
-import {useState} from "react";
+import { useState } from "react";
 
 import type { MetricType } from "./types/monitoring";
 
@@ -15,11 +15,30 @@ const chartDefinitions: {
   metric: MetricType;
   title: string;
 }[] = [
-  { metric: "cpu", title: "CPU Utilization" },
-  { metric: "memory", title: "Memory Utilization" },
-  { metric: "disk", title: "Disk Utilization" },
-  { metric: "network", title: "Network Traffic" },
-];
+    { metric: "cpu", title: "CPU Utilization" },
+    { metric: "memory", title: "Memory Utilization" },
+    { metric: "disk", title: "Disk Utilization" },
+    { metric: "network", title: "Network Traffic" },
+  ];
+
+const statusConfig = {
+  connected: {
+    label: "Connected",
+    color: "#16a34a",
+  },
+  connecting: {
+    label: "Connecting...",
+    color: "#2563eb",
+  },
+  reconnecting: {
+    label: "Reconnecting...",
+    color: "#d97706",
+  },
+  disconnected: {
+    label: "Disconnected",
+    color: "#dc2626",
+  },
+};
 
 function App() {
   const [selectedHostId, setSelectedHostId] = useState<string>("server-001");
@@ -28,7 +47,9 @@ function App() {
     status,
     totalReceived,
     lastSequence,
+    recoveryMessage
   } = useMonitoringSocket();
+  const currentStatus = statusConfig[status];
 
   const getLatestValue = (metric: MetricType) => {
     const points = metrics[metric];
@@ -47,15 +68,30 @@ function App() {
 
   return (
     <main className="dashboard">
+      <div className="connection-status">
+        <span
+          className="status-dot"
+          style={{ backgroundColor: currentStatus.color }}
+        />
+
+        <strong style={{ color: currentStatus.color }}>
+          {currentStatus.label}
+        </strong>
+
+        {status === "reconnecting" && (
+          <span>Attempting to restore connection...</span>
+        )}
+
+        {recoveryMessage && (
+          <span className="recovery-message">
+            {recoveryMessage}
+          </span>
+        )}
+      </div>
       <header className="header">
         <div>
           <h1>Infrastructure Monitoring</h1>
           <p>Real-time infrastructure performance</p>
-        </div>
-
-        <div className={`connection ${status}`}>
-          <span className="status-dot" />
-          {status}
         </div>
       </header>
 
@@ -91,7 +127,7 @@ function App() {
           />
         ))}
       </section>
-      <HostInventory selectedHostId={selectedHostId} onSelectHost={(host:Host)=>setSelectedHostId(host.id)} />
+      <HostInventory selectedHostId={selectedHostId} onSelectHost={(host: Host) => setSelectedHostId(host.id)} />
       <HistoricalMetrics hostId={selectedHostId} />
     </main>
   );

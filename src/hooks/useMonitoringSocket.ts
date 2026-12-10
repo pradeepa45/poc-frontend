@@ -57,7 +57,6 @@ export function useMonitoringSocket() {
     function handleConnect() {
       setStatus("connected");
 
-      // Ask backend to replay anything we missed
       recoveryRequestedRef.current = true;
 
       socket.emit("stream:resume", {
@@ -73,6 +72,10 @@ export function useMonitoringSocket() {
 
     function handleDisconnect() {
       setStatus("disconnected");
+    }
+
+    function handleReconnectAttempt() {
+      setStatus("reconnecting");
     }
 
     function handleBatch(batch: MetricBatch) {
@@ -118,6 +121,7 @@ export function useMonitoringSocket() {
 
           socket.emit("stream:resume", {
             lastSequence: lastSequenceRef.current,
+            streamId: streamIdRef.current || undefined,
           });
         }
 
@@ -160,31 +164,65 @@ export function useMonitoringSocket() {
       setLastSequence(batch.sequence);
     }
 
+    function handleInitialBatches(payload: {
+      streamId: string;
+      latestSequence: number;
+      batches: MetricBatch[];
+    }) {
+      const firstSequence = payload.batches[0]?.sequence;
+      const startingSequence =
+        firstSequence === undefined
+          ? payload.latestSequence
+          : firstSequence - 1;
+
+      streamIdRef.current = payload.streamId;
+      lastSequenceRef.current = startingSequence;
+      recoveryRequestedRef.current = false;
+      bufferRef.current = createEmptyBuffer();
+
+      setMetrics(createEmptyMetrics());
+      setTotalReceived(0);
+      setLastSequence(startingSequence);
+      setRecoveryMessage("");
+      payload.batches.forEach(handleBatch);
+    }
+
     function handleResyncRequired(payload: {
       oldestSequence?: number;
       latestSequence: number;
       streamId: string;
       message?: string;
     }) {
-      streamIdRef.current = payload.streamId;
-      lastSequenceRef.current = payload.latestSequence;
-      recoveryRequestedRef.current = false;
-      
-      console.log("UI switched to new stream:", payload.streamId);
+      console.log("Resync required:", payload.message);
+
+      // Reset the previous stream
+      streamIdRef.current = null;
+      lastSequenceRef.current = 0;
+      recoveryRequestedRef.current = true;
+
       bufferRef.current = createEmptyBuffer();
 
       setMetrics(createEmptyMetrics());
-      setLastSequence(payload.latestSequence);
+      setTotalReceived(0);
+      setLastSequence(0);
+
       setRecoveryMessage(
-        payload.message || "Stream restarted. Live data resumed."
+        payload.message || "Refreshing dashboard data..."
       );
+
+      // Request a fresh initial snapshot from the new backend session
+      socket.emit("stream:resume", {
+        lastSequence: 0,
+      });
     }
 
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("metrics:batch", handleBatch);
+    socket.on("stream:initial-batches", handleInitialBatches);
     socket.on("stream:resync-required", handleResyncRequired);
-
+    socket.io.on("reconnect_attempt", handleReconnectAttempt);
+    
     socket.connect();
 
     const flushTimer = window.setInterval(() => {
@@ -218,8 +256,10 @@ export function useMonitoringSocket() {
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
       socket.off("metrics:batch", handleBatch);
+      socket.off("stream:initial-batches", handleInitialBatches);
       socket.off("stream:resync-required", handleResyncRequired);
-
+      socket.io.off("reconnect_attempt", handleReconnectAttempt);
+      
       socket.disconnect();
     };
   }, []);

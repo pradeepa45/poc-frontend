@@ -1,7 +1,8 @@
 
 import { io } from "socket.io-client";
+import { backendUrl } from "../utils/backendUrl";
 
-export const socket = io("http://localhost:5555", {
+export const socket = io(`${backendUrl()}`, {
   autoConnect: false,
   reconnection: true,
   reconnectionAttempts: Infinity,

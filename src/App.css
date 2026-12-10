@@ -244,7 +244,27 @@
   color: #475569;
 }
 
+.connection-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 24px;
+  font-size: 14px;
+  color: #475569;
+}
 
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.recovery-message {
+  color: #d97706;
+  font-size: 13px;
+}
 
 @media (max-width: 768px) {
   .charts-grid {

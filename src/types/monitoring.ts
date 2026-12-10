@@ -26,4 +26,5 @@ export interface ChartPoint {
 export type ConnectionStatus =
   | "connecting"
   | "connected"
+  | "reconnecting"
   | "disconnected";

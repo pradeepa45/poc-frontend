@@ -1,3 +1,4 @@
+import { backendUrl } from "../utils/backendUrl";
 
 export interface Host {
   id: string;
@@ -34,7 +35,7 @@ export async function fetchHosts(
   });
 
   const response = await fetch(
-    `http://localhost:5555/api/v1/hosts?${params.toString()}`
+    `${backendUrl()}/api/v1/hosts?${params.toString()}`
   );
 
   if (!response.ok) {
