@@ -6,20 +6,46 @@ import type {
   ChartPoint,
   ConnectionStatus,
   MetricBatch,
+  MetricType,
 } from "../types/monitoring";
 
-const MAX_POINTS = 100;
+type MetricsState = Record<MetricType, ChartPoint[]>;
+
+const METRICS: MetricType[] = [
+  "cpu",
+  "memory",
+  "disk",
+  "network",
+];
+
+const MAX_POINTS = 60;
 const FLUSH_INTERVAL = 500;
 
+const createEmptyBuffer = (): Record<MetricType, ChartPoint[]> => ({
+  cpu: [],
+  memory: [],
+  disk: [],
+  network: [],
+});
+
+const createEmptyMetrics = (): MetricsState => ({
+  cpu: [],
+  memory: [],
+  disk: [],
+  network: [],
+});
+
 export function useMonitoringSocket() {
-  const [cpuData, setCpuData] = useState<ChartPoint[]>([]);
+  const [metrics, setMetrics] =
+    useState<MetricsState>(createEmptyMetrics);
+
   const [status, setStatus] =
     useState<ConnectionStatus>("connecting");
+
   const [totalReceived, setTotalReceived] = useState(0);
   const [lastSequence, setLastSequence] = useState(0);
 
-  // Temporary buffer for incoming chart updates
-  const bufferRef = useRef<ChartPoint[]>([]);
+  const bufferRef = useRef(createEmptyBuffer());
 
   useEffect(() => {
     function handleConnect() {
@@ -31,20 +57,30 @@ export function useMonitoringSocket() {
     }
 
     function handleBatch(batch: MetricBatch) {
-      const cpuMetrics = batch.data.filter(
-        (item) => item.metric === "cpu"
-      );
+      const groupedMetrics: Record<MetricType, number[]> = {
+        cpu: [],
+        memory: [],
+        disk: [],
+        network: [],
+      };
 
-      if (cpuMetrics.length === 0) return;
+      batch.data.forEach((item) => {
+        groupedMetrics[item.metric].push(item.value);
+      });
 
-      // Calculate average CPU across all hosts
-      const averageCPU =
-        cpuMetrics.reduce((sum, item) => sum + item.value, 0) /
-        cpuMetrics.length;
+      METRICS.forEach((metric) => {
+        const values = groupedMetrics[metric];
 
-      bufferRef.current.push({
-        timestamp: batch.timestamp,
-        value: Number(averageCPU.toFixed(2)),
+        if (values.length === 0) return;
+
+        const average =
+          values.reduce((sum, value) => sum + value, 0) /
+          values.length;
+
+        bufferRef.current[metric].push({
+          timestamp: batch.timestamp,
+          value: Number(average.toFixed(2)),
+        });
       });
 
       setTotalReceived((previous) => previous + batch.total);
@@ -57,16 +93,29 @@ export function useMonitoringSocket() {
 
     socket.connect();
 
-    // Flush buffered updates every 500ms
     const flushTimer = window.setInterval(() => {
-      if (bufferRef.current.length === 0) return;
+      const bufferedData = bufferRef.current;
 
-      const newPoints = bufferRef.current;
-      bufferRef.current = [];
-
-      setCpuData((previous) =>
-        [...previous, ...newPoints].slice(-MAX_POINTS)
+      const hasData = METRICS.some(
+        (metric) => bufferedData[metric].length > 0
       );
+
+      if (!hasData) return;
+
+      bufferRef.current = createEmptyBuffer();
+
+      setMetrics((previous) => {
+        const updated = { ...previous };
+
+        METRICS.forEach((metric) => {
+          updated[metric] = [
+            ...previous[metric],
+            ...bufferedData[metric],
+          ].slice(-MAX_POINTS);
+        });
+
+        return updated;
+      });
     }, FLUSH_INTERVAL);
 
     return () => {
@@ -81,7 +130,7 @@ export function useMonitoringSocket() {
   }, []);
 
   return {
-    cpuData,
+    metrics,
     status,
     totalReceived,
     lastSequence,

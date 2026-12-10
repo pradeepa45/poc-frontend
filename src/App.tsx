@@ -1,20 +1,41 @@
 
-import CpuChart from "./components/charts/CpuChart";
+import MetricChart from "./components/charts/MetricChart";
 import { useMonitoringSocket } from "./hooks/useMonitoringSocket";
+import type { MetricType } from "./types/monitoring";
 import "./App.css";
+
+const chartDefinitions: {
+  metric: MetricType;
+  title: string;
+}[] = [
+  { metric: "cpu", title: "CPU Utilization" },
+  { metric: "memory", title: "Memory Utilization" },
+  { metric: "disk", title: "Disk Utilization" },
+  { metric: "network", title: "Network Traffic" },
+];
 
 function App() {
   const {
-    cpuData,
+    metrics,
     status,
     totalReceived,
     lastSequence,
   } = useMonitoringSocket();
 
-  const latestCPU =
-    cpuData.length > 0
-      ? cpuData[cpuData.length - 1].value
+  const getLatestValue = (metric: MetricType) => {
+    const points = metrics[metric];
+
+    return points.length
+      ? points[points.length - 1].value
       : 0;
+  };
+
+  const cards = [
+    { label: "Average CPU", metric: "cpu" as const, unit: "%" },
+    { label: "Average Memory", metric: "memory" as const, unit: "%" },
+    { label: "Average Disk", metric: "disk" as const, unit: "%" },
+    { label: "Network Traffic", metric: "network" as const, unit: "Mbps" },
+  ];
 
   return (
     <main className="dashboard">
@@ -31,19 +52,19 @@ function App() {
       </header>
 
       <section className="cards">
-        <div className="card">
-          <p>Average CPU</p>
-          <h2>{latestCPU.toFixed(2)}%</h2>
-        </div>
+        {cards.map((card) => (
+          <div className="card" key={card.metric}>
+            <p>{card.label}</p>
+            <h2>
+              {getLatestValue(card.metric).toFixed(2)}
+              {card.unit}
+            </h2>
+          </div>
+        ))}
 
         <div className="card">
           <p>Messages Received</p>
           <h2>{totalReceived.toLocaleString()}</h2>
-        </div>
-
-        <div className="card">
-          <p>Data Points</p>
-          <h2>{cpuData.length}</h2>
         </div>
 
         <div className="card">
@@ -52,16 +73,15 @@ function App() {
         </div>
       </section>
 
-      <section className="chart-panel">
-        <div className="chart-header">
-          <div>
-            <h2>CPU Utilization</h2>
-            <p>Average across 100 infrastructure hosts</p>
-          </div>
-          <span>Live · Last 60 readings</span>
-        </div>
-
-        <CpuChart data={cpuData} />
+      <section className="charts-grid">
+        {chartDefinitions.map((chart) => (
+          <MetricChart
+            key={chart.metric}
+            title={chart.title}
+            metric={chart.metric}
+            data={metrics[chart.metric]}
+          />
+        ))}
       </section>
     </main>
   );
