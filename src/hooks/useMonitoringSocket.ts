@@ -10,6 +10,10 @@ import type {
 } from "../types/monitoring";
 
 type MetricsState = Record<MetricType, ChartPoint[]>;
+type HostMetricsState = Record<
+  string,
+  Record<MetricType, number>
+>;
 
 const METRICS: MetricType[] = [
   "cpu",
@@ -38,7 +42,8 @@ const createEmptyMetrics = (): MetricsState => ({
 export function useMonitoringSocket() {
   const [metrics, setMetrics] =
     useState<MetricsState>(createEmptyMetrics);
-
+  const [hostMetrics, setHostMetrics] =
+    useState<HostMetricsState>({});
   const [status, setStatus] =
     useState<ConnectionStatus>("connecting");
 
@@ -125,11 +130,51 @@ export function useMonitoringSocket() {
           });
         }
 
+        const hostUpdates: HostMetricsState = {};
+
+        batch.data.forEach((item) => {
+          if (!hostUpdates[item.hostId]) {
+            hostUpdates[item.hostId] = {
+              cpu: 0,
+              memory: 0,
+              disk: 0,
+              network: 0,
+            };
+          }
+
+          hostUpdates[item.hostId][item.metric] = item.value;
+        });
+
+        setHostMetrics((previous) => ({
+          ...previous,
+          ...hostUpdates,
+        }));
+
         return;
       }
 
       // We have received the next expected batch
       recoveryRequestedRef.current = false;
+
+      const hostUpdates: HostMetricsState = {};
+
+      batch.data.forEach((item) => {
+        if (!hostUpdates[item.hostId]) {
+          hostUpdates[item.hostId] = {
+            cpu: 0,
+            memory: 0,
+            disk: 0,
+            network: 0,
+          };
+        }
+
+        hostUpdates[item.hostId][item.metric] = item.value;
+      });
+
+      setHostMetrics((previous) => ({
+        ...previous,
+        ...hostUpdates,
+      }));
 
       const groupedMetrics: Record<MetricType, number[]> = {
         cpu: [],
@@ -222,7 +267,7 @@ export function useMonitoringSocket() {
     socket.on("stream:initial-batches", handleInitialBatches);
     socket.on("stream:resync-required", handleResyncRequired);
     socket.io.on("reconnect_attempt", handleReconnectAttempt);
-    
+
     socket.connect();
 
     const flushTimer = window.setInterval(() => {
@@ -259,13 +304,15 @@ export function useMonitoringSocket() {
       socket.off("stream:initial-batches", handleInitialBatches);
       socket.off("stream:resync-required", handleResyncRequired);
       socket.io.off("reconnect_attempt", handleReconnectAttempt);
-      
+      setHostMetrics({});
+
       socket.disconnect();
     };
   }, []);
 
   return {
     metrics,
+    hostMetrics,
     status,
     totalReceived,
     lastSequence,

@@ -15,6 +15,7 @@ import type { MetricType } from "./types/monitoring";
 import "./App.css";
 import BenchmarkChart from "./components/charts/BenchMarkChart";
 import GaugeChart from "./components/charts/GaugeChart";
+import TopHostsBarChart from "./components/charts/TopHostsBarChart";
 
 const chartDefinitions: {
   metric: MetricType;
@@ -49,6 +50,7 @@ function App() {
     totalReceived,
     lastSequence,
     recoveryMessage,
+    hostMetrics,
   } = useMonitoringSocket();
 
   const currentStatus = statusConfig[status];
@@ -146,6 +148,7 @@ function App() {
           title="Network Traffic"
           value={getLatestValue("network")}
           unit=" Mbps"
+          higherIsBetter
         />
       </section>
 
@@ -191,6 +194,8 @@ function App() {
           />
         ))}
       </section>
+
+      <TopHostsBarChart hostMetrics={hostMetrics} />
 
       <HostInventory
         selectedHostId={selectedHostId}
