@@ -98,11 +98,12 @@ export default function HistoricalCpuChart({
         },
       },
     },
-
     yAxis: {
       type: "value",
-      min: 0,
-      ...(config.max !== null ? { max: config.max } : {}),
+      min: (value: { min: number }) =>
+        Math.max(0, Math.floor(value.min - 5)),
+      max: (value: { max: number }) =>
+        Math.min(100, Math.ceil(value.max + 5)),
       scale: isNetwork,
       name: `${config.title} (${config.unit})`,
       nameLocation: "middle",

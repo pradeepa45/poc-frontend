@@ -53,7 +53,7 @@ export default function HistoricalMetrics({ hostId }: Props) {
         const response = await fetchHistoricalMetrics(
           range,
           hostId,
-          metric
+          metric,
         ) as AggregatedMetricsResponse;
         const elapsed = performance.now() - startedAt;
 

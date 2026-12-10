@@ -39,10 +39,10 @@ export async function fetchHistoricalMetrics(
   metricType: MetricType
 ) {
   const ranges = {
-    "15m": { durationMs: 15 * 60 * 1000, points: 900 },
-    "1h": { durationMs: 60 * 60 * 1000, points: 3600 },
-    "24h": { durationMs: 24 * 60 * 60 * 1000, points: 8640 },
-    "7d": { durationMs: 7 * 24 * 60 * 60 * 1000, points: 10080 },
+    "15m": { durationMs: 15 * 60 * 1000, points: 900 * 4 },
+    "1h": { durationMs: 60 * 60 * 1000, points: 3600 * 4 },
+    "24h": { durationMs: 24 * 60 * 60 * 1000, points: 8640 * 4 },
+    "7d": { durationMs: 7 * 24 * 60 * 60 * 1000, points: 10080 * 4 },
   };
 
   const { durationMs, points } = ranges[range];
@@ -53,7 +53,7 @@ export async function fetchHistoricalMetrics(
     hostId,
     metric: metricType,
     points: String(points),
-    maxPoints: "500",
+    maxPoints: "20000",
     from: new Date(from).toISOString(),
     to: new Date(to).toISOString(),
   });
