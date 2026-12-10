@@ -14,16 +14,17 @@ import type { MetricType } from "./types/monitoring";
 
 import "./App.css";
 import BenchmarkChart from "./components/charts/BenchMarkChart";
+import GaugeChart from "./components/charts/GaugeChart";
 
 const chartDefinitions: {
   metric: MetricType;
   title: string;
 }[] = [
-  { metric: "cpu", title: "CPU Utilization" },
-  { metric: "memory", title: "Memory Utilization" },
-  { metric: "disk", title: "Disk Utilization" },
-  { metric: "network", title: "Network Traffic" },
-];
+    { metric: "cpu", title: "CPU Utilization" },
+    { metric: "memory", title: "Memory Utilization" },
+    { metric: "disk", title: "Disk Utilization" },
+    { metric: "network", title: "Network Traffic" },
+  ];
 
 const statusConfig = {
   connected: { label: "Connected", color: "#16a34a" },
@@ -108,6 +109,14 @@ function App() {
     },
   ];
 
+  const getLatestValue = (metric: MetricType) => {
+    const points = metrics[metric];
+
+    return points.length
+      ? points[points.length - 1].value
+      : 0;
+  };
+
   return (
     <main className="dashboard">
       <header className="header">
@@ -167,6 +176,23 @@ function App() {
         </div>
       </section>
 
+      <section className="gauges-grid">
+        <GaugeChart
+          title="CPU Utilization"
+          value={getLatestValue("cpu")}
+        />
+
+        <GaugeChart
+          title="Memory Utilization"
+          value={getLatestValue("memory")}
+        />
+
+        <GaugeChart
+          title="Disk Utilization"
+          value={getLatestValue("disk")}
+        />
+      </section>
+
       <section className="charts-grid">
         {chartDefinitions.map((chart) => (
           <MetricChart
@@ -185,8 +211,8 @@ function App() {
         }
       />
 
-        <HistoricalMetrics hostId={selectedHostId} />
-        <BenchmarkChart hostId={selectedHostId} metric="cpu" />
+      <HistoricalMetrics hostId={selectedHostId} />
+      <BenchmarkChart hostId={selectedHostId} metric="cpu" />
     </main>
   );
 }
