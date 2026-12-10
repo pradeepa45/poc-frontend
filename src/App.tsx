@@ -3,6 +3,7 @@ import MetricChart from "./components/charts/MetricChart";
 import { useMonitoringSocket } from "./hooks/useMonitoringSocket";
 import type { MetricType } from "./types/monitoring";
 import "./App.css";
+import HistoricalMetrics from "./components/dashboard/HistoricalMetrics";
 
 const chartDefinitions: {
   metric: MetricType;
@@ -83,6 +84,7 @@ function App() {
           />
         ))}
       </section>
+      <HistoricalMetrics />
     </main>
   );
 }
