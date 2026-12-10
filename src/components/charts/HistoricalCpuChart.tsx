@@ -5,6 +5,7 @@ import type { MetricType } from "../../types/monitoring";
 interface Props {
   data: AggregatedMetricPoint[];
   metric: MetricType;
+  onChartFinished: () => void;
 }
 
 const metricConfig = {
@@ -33,6 +34,7 @@ const metricConfig = {
 export default function HistoricalCpuChart({
   data,
   metric,
+  onChartFinished,
 }: Props) {
   const config = metricConfig[metric];
 
@@ -113,22 +115,17 @@ export default function HistoricalCpuChart({
 
     dataZoom: [
       {
+        id: "historical-inside-zoom",
         type: "inside",
         xAxisIndex: 0,
-
-        // Zoom using mouse wheel
         zoomOnMouseWheel: true,
-
-        // Pan by dragging inside the chart
         moveOnMouseMove: true,
-
-        // Avoid accidental horizontal scrolling with wheel
         moveOnMouseWheel: false,
-
         filterMode: "none",
         zoomLock: false,
       },
       {
+        id: "historical-slider-zoom",
         type: "slider",
         xAxisIndex: 0,
         height: 18,
@@ -196,8 +193,10 @@ export default function HistoricalCpuChart({
     <ReactECharts
       option={options}
       style={{ height: "460px", width: "100%" }}
-      notMerge={true}
-      lazyUpdate={true}
-    />
+      notMerge={false}
+      lazyUpdate={false}
+      onEvents={{
+        finished: () => onChartFinished?.(),
+      }} />
   );
 }

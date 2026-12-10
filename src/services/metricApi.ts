@@ -1,6 +1,12 @@
 import type { MetricType } from "../types/monitoring";
 import { backendUrl } from "../utils/backendUrl";
 
+
+export interface HistoricalMetricPoint {
+  timestamp: string;
+  value: number;
+}
+
 export interface AggregatedMetricPoint {
   timestamp: string;
   min: number;
@@ -8,15 +14,24 @@ export interface AggregatedMetricPoint {
   avg: number;
 }
 
-export interface HistoricalMetricsResponse {
+export interface HistoricalMetricsResponse<T> {
   hostId: string;
-  metric: string;
+  metric: MetricType;
   requestedPoints: number;
   returnedPoints: number;
-  processingTimeMs: number;
-  data: AggregatedMetricPoint[];
+  data: T[];
 }
 
+export interface AggregatedMetricsResponse
+  extends HistoricalMetricsResponse<AggregatedMetricPoint> {
+  processingTimeMs: number;
+  aggregation: string;
+}
+
+export interface RawMetricsResponse
+  extends HistoricalMetricsResponse<HistoricalMetricPoint> {
+  generationTimeMs: number;
+}
 
 export async function fetchHistoricalMetrics(
   range: "15m" | "1h" | "24h" | "7d",
@@ -51,5 +66,32 @@ export async function fetchHistoricalMetrics(
     throw new Error("Failed to fetch historical metrics");
   }
 
-  return response.json() as Promise<HistoricalMetricsResponse>;
+  return response.json() as Promise<AggregatedMetricsResponse | RawMetricsResponse>;
+}
+
+export async function fetchBenchmarkMetrics(
+  hostId: string,
+  metricType: MetricType,
+  points = 50000
+): Promise<RawMetricsResponse> {
+  const to = Date.now();
+  const from = to - 60 * 60 * 1000;
+
+  const params = new URLSearchParams({
+    hostId,
+    metric: metricType,
+    points: String(points),
+    from: new Date(from).toISOString(),
+    to: new Date(to).toISOString(),
+  });
+
+  const response = await fetch(
+    `${backendUrl()}/api/v1/metrics/benchmark?${params}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch benchmark metrics");
+  }
+
+  return response.json();
 }

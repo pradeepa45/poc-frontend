@@ -13,6 +13,7 @@ import type { Host } from "./services/hostApi";
 import type { MetricType } from "./types/monitoring";
 
 import "./App.css";
+import BenchmarkChart from "./components/charts/BenchMarkChart";
 
 const chartDefinitions: {
   metric: MetricType;
@@ -184,7 +185,8 @@ function App() {
         }
       />
 
-      <HistoricalMetrics hostId={selectedHostId} />
+        <HistoricalMetrics hostId={selectedHostId} />
+        <BenchmarkChart hostId={selectedHostId} metric="cpu" />
     </main>
   );
 }
