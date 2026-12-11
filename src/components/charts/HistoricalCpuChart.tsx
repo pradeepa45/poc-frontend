@@ -27,7 +27,7 @@ const metricConfig = {
   network: {
     title: "Network Traffic",
     unit: "Mbps",
-    max: null,
+    max: 500,
   },
 };
 
@@ -100,10 +100,12 @@ export default function HistoricalCpuChart({
     },
     yAxis: {
       type: "value",
-      min: (value: { min: number }) =>
-        Math.max(0, Math.floor(value.min - 5)),
+      min: isNetwork
+        ? 0
+        : (value: { min: number }) =>
+          Math.max(0, Math.floor(value.min - 5)),
       max: (value: { max: number }) =>
-        Math.min(100, Math.ceil(value.max + 5)),
+        Math.min(config.max, Math.ceil(value.max + 5)),
       scale: isNetwork,
       name: `${config.title} (${config.unit})`,
       nameLocation: "middle",
@@ -139,59 +141,63 @@ export default function HistoricalCpuChart({
       },
     ],
 
-   
-series: [
-  {
-    name: "Minimum",
-    type: "line",
-    symbol: "none",
-    smooth: false,
-    lineStyle: {
-      color: "#16a34a",
-      width: 1.5,
-    },
-    data: data.map((point) => [
-      Date.parse(point.timestamp),
-      point.min,
-    ]),
-  },
-  {
-    name: "Maximum",
-    type: "line",
-    symbol: "none",
-    smooth: false,
-    lineStyle: {
-      color: "#dc2626",
-      width: 1.5,
-    },
-    areaStyle: {
-      color: "#93c5fd",
-      opacity: 0.25,
-    },
-    data: data.map((point) => [
-      Date.parse(point.timestamp),
-      point.max,
-    ]),
-  },
-  {
-    name: `Average ${config.title}`,
-    type: "line",
-    smooth: true,
-    showSymbol: false,
-    z: 3,
-    lineStyle: {
-      color: "#2563eb",
-      width: 2.5,
-    },
-    itemStyle: {
-      color: "#2563eb",
-    },
-    data: data.map((point) => [
-      Date.parse(point.timestamp),
-      point.avg,
-    ]),
-  },
-],
+
+    series: [
+      {
+        name: "Minimum",
+        type: "line",
+        symbol: "none",
+        smooth: false,
+        lineStyle: {
+          color: "#16a34a",
+          width: 1.5,
+        },
+        areaStyle: {
+          color: "#16a34a",
+          opacity: 0.25,
+        },
+        data: data.map((point) => [
+          Date.parse(point.timestamp),
+          point.min,
+        ]),
+      },
+      {
+        name: "Maximum",
+        type: "line",
+        symbol: "none",
+        smooth: true,
+        lineStyle: {
+          color: "#dc2626",
+          width: 1.5,
+        },
+        // areaStyle: {
+        //   color: "#dc2626",
+        //   opacity: 0.25,
+        // },
+        data: data.map((point) => [
+          Date.parse(point.timestamp),
+          point.max,
+        ]),
+      },
+      {
+        name: `Average ${config.title}`,
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        z: 3,
+        lineStyle: {
+          color: "#2563eb",
+          width: 2.5,
+        },
+        itemStyle: {
+          color: "#2563eb",
+        },
+        data: data.map((point) => [
+          Date.parse(point.timestamp),
+          point.avg,
+        ]),
+      },
+    ],
 
   };
 
