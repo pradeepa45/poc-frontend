@@ -20,20 +20,8 @@ export default function GaugeChart({
   let axisColor: Array<[number, string]>;
 
   if (higherIsBetter) {
-    if (rawValue < 40) {
-      statusColor = "#7f1d1d";
-    } else if (rawValue < 70) {
-      statusColor = "#ef4444";
-    } else if (rawValue < 80) {
-      statusColor = "#f59e0b";
-    }
-
-    axisColor = [
-      [40 / 150, "#7f1d1d"],
-      [70 / 150, "#ef4444"],
-      [80 / 150, "#f59e0b"],
-      [1, "#22c55e"],
-    ];
+    statusColor = "#2563eb";
+    axisColor = [[1, "#dbeafe"]];
   } else {
     if (rawValue > 100) {
       statusColor = "#7f1d1d";
@@ -109,7 +97,7 @@ export default function GaugeChart({
           fontSize: 23,
           fontWeight: "bold",
           offsetCenter: [0, "70%"],
-          color: !higherIsBetter ? statusColor : "#000",
+          color: statusColor,
         },
         data: [
           {

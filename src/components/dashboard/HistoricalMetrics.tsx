@@ -135,7 +135,7 @@ export default function HistoricalMetrics({ hostId }: Props) {
       {loading && <p>Loading historical data...</p>}
       {error && <p role="alert">{error}</p>}
 
-      {result && !loading && (
+      {result && (
         <>
           <div className="historical-stats">
             <span>
