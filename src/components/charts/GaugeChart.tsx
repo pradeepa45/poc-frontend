@@ -100,7 +100,7 @@ export default function GaugeChart({
         },
         title: {
           show: true,
-          offsetCenter: [0, "75%"],
+          offsetCenter: [0, "90%"],
           fontSize: 13,
         },
         detail: {
@@ -108,7 +108,7 @@ export default function GaugeChart({
           formatter: `{value}${unit}`,
           fontSize: 23,
           fontWeight: "bold",
-          offsetCenter: [0, "45%"],
+          offsetCenter: [0, "70%"],
           color: !higherIsBetter ? statusColor : "#000",
         },
         data: [
