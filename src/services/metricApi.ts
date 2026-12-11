@@ -53,7 +53,7 @@ export async function fetchHistoricalMetrics(
     hostId,
     metric: metricType,
     points: String(points),
-    maxPoints: "20000",
+    maxPoints: "1000",
     from: new Date(from).toISOString(),
     to: new Date(to).toISOString(),
   });

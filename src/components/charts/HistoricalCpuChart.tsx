@@ -139,55 +139,60 @@ export default function HistoricalCpuChart({
       },
     ],
 
-    series: [
-      {
-        name: "Minimum Base",
-        type: "line",
-        stack: "metric-range",
-        symbol: "none",
-        silent: true,
-        lineStyle: { opacity: 0 },
-        areaStyle: { opacity: 0 },
-        data: data.map((point) => [
-          Date.parse(point.timestamp),
-          point.min,
-        ]),
-      },
-      {
-        name: "Min–Max Range",
-        type: "line",
-        stack: "metric-range",
-        symbol: "none",
-        silent: true,
-        lineStyle: { opacity: 0 },
-        areaStyle: {
-          color: "#93c5fd",
-          opacity: 0.35,
-        },
-        data: data.map((point) => [
-          Date.parse(point.timestamp),
-          Math.max(0, point.max - point.min),
-        ]),
-      },
-      {
-        name: `Average ${config.title}`,
-        type: "line",
-        smooth: true,
-        showSymbol: false,
-        z: 3,
-        lineStyle: {
-          color: "#2563eb",
-          width: 2.5,
-        },
-        itemStyle: {
-          color: "#2563eb",
-        },
-        data: data.map((point) => [
-          Date.parse(point.timestamp),
-          point.avg,
-        ]),
-      },
-    ],
+   
+series: [
+  {
+    name: "Minimum",
+    type: "line",
+    symbol: "none",
+    smooth: false,
+    lineStyle: {
+      color: "#16a34a",
+      width: 1.5,
+    },
+    data: data.map((point) => [
+      Date.parse(point.timestamp),
+      point.min,
+    ]),
+  },
+  {
+    name: "Maximum",
+    type: "line",
+    symbol: "none",
+    smooth: false,
+    lineStyle: {
+      color: "#dc2626",
+      width: 1.5,
+    },
+    areaStyle: {
+      color: "#93c5fd",
+      opacity: 0.25,
+    },
+    data: data.map((point) => [
+      Date.parse(point.timestamp),
+      point.max,
+    ]),
+  },
+  {
+    name: `Average ${config.title}`,
+    type: "line",
+    smooth: true,
+    showSymbol: false,
+    z: 3,
+    lineStyle: {
+      color: "#2563eb",
+      width: 2.5,
+    },
+    itemStyle: {
+      color: "#2563eb",
+    },
+    data: data.map((point) => [
+      Date.parse(point.timestamp),
+      point.avg,
+    ]),
+  },
+],
+
   };
 
   return (
