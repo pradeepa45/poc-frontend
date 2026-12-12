@@ -1,5 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import HistoricalCpuChart from "../charts/HistoricalCpuChart";
 import { fetchHistoricalMetrics } from "../../services/metricApi";
 import type { AggregatedMetricsResponse } from "../../services/metricApi";
@@ -24,6 +26,31 @@ const metrics: { label: string; value: MetricType }[] = [
   { label: "Disk", value: "disk" },
   { label: "Network", value: "network" },
 ];
+
+const selectorSx = {
+  "& .MuiToggleButtonGroup-grouped": {
+    margin: 0,
+    borderRadius: "7px",
+  },
+  "& .MuiToggleButtonGroup-grouped:not(:first-of-type)": {
+    borderLeft: "1px solid #cbd5e1",
+  },
+  "& .MuiToggleButton-root": {
+    padding: "9px 15px",
+    color: "#64748b",
+    fontSize: "1rem",
+    fontWeight: 400,
+    textTransform: "none",
+  },
+  "& .MuiToggleButton-root.Mui-selected": {
+    backgroundColor: "#2563eb",
+    borderColor: "#2563eb",
+    color: "#fff",
+  },
+  "& .MuiToggleButton-root.Mui-selected:hover": {
+    backgroundColor: "#1d4ed8",
+  },
+};
 
 export default function HistoricalMetrics({ hostId }: Props) {
   const [range, setRange] = useState<TimeRange>("1h");
@@ -108,28 +135,48 @@ export default function HistoricalMetrics({ hostId }: Props) {
         Host: {hostId} | Metric: {metric.toUpperCase()}
       </p>
 
-      <div className="metric-selector">
-        {metrics.map((item) => (
-          <button
-            key={item.value}
-            className={metric === item.value ? "active" : ""}
-            onClick={() => setMetric(item.value)}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div>
+        <ToggleButtonGroup
+          className="metric-selector"
+          aria-label="Metric"
+          exclusive
+          value={metric}
+          onChange={(_, value: MetricType | null) => {
+            if (value !== null) setMetric(value);
+          }}
+          sx={selectorSx}
+        >
+          {metrics.map((item) => (
+            <ToggleButton
+              key={item.value}
+              value={item.value}
+            >
+              {item.label}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
       </div>
 
-      <div className="range-selector">
-        {ranges.map((item) => (
-          <button
-            key={item.value}
-            className={range === item.value ? "active" : ""}
-            onClick={() => setRange(item.value)}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div>
+        <ToggleButtonGroup
+          className="range-selector"
+          aria-label="Time range"
+          exclusive
+          value={range}
+          onChange={(_, value: TimeRange | null) => {
+            if (value !== null) setRange(value);
+          }}
+          sx={selectorSx}
+        >
+          {ranges.map((item) => (
+            <ToggleButton
+              key={item.value}
+              value={item.value}
+            >
+              {item.label}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
       </div>
 
       {loading && <p>Loading historical data...</p>}
@@ -167,8 +214,8 @@ export default function HistoricalMetrics({ hostId }: Props) {
             data={result.data}
             metric={metric}
             onChartFinished={handleChartFinished}
-          />        
-          </>
+          />
+        </>
       )}
     </section>
   );
